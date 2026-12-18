@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: interviewpilot-api
+    runtime: python
+    rootDir: backend
+    plan: free
+    buildCommand: >-
+      pip install -r requirements.txt &&
+      python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('all-MiniLM-L6-v2')"
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /docs
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: LLM_PROVIDER
+        value: groq
+      - key: GROQ_MODEL
+        value: llama-3.1-8b-instant
+      - key: HF_HOME # model cached at build time, inside the deployed folder
+        value: /opt/render/project/src/backend/.hf
+      - key: API_KEY # shared secret; same value goes in Streamlit secrets
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false # you paste this in the dashboard
